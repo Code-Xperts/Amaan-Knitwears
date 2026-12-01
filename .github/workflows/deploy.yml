@@ -1,0 +1,109 @@
+# Builds the site on every push to main and deploys it to the VPS over SSH.
+# One-time server setup and the required secrets: see deploy/SETUP.md
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys at once; a newer push waits for the current one.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      APP_PORT: ${{ vars.APP_PORT || '8787' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
+
+      - name: Skip deploy (server not configured yet)
+        if: env.SSH_HOST == '' || env.DEPLOY_PATH == ''
+        run: echo "::warning::Build passed, but nothing was deployed. Add the SSH_HOST, SSH_USER, SSH_PRIVATE_KEY and DEPLOY_PATH secrets (see deploy/SETUP.md)."
+
+      - name: Set up SSH
+        if: env.SSH_HOST != '' && env.DEPLOY_PATH != ''
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            echo "::warning::SSH_KNOWN_HOSTS not set; trusting the host key on first use."
+            ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" > ~/.ssh/known_hosts
+          fi
+          cat > ~/.ssh/config <<CFG
+          Host deploy
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          CFG
+
+      - name: Upload files
+        if: env.SSH_HOST != '' && env.DEPLOY_PATH != ''
+        run: |
+          ssh deploy "mkdir -p '$DEPLOY_PATH'"
+          # .env and node_modules on the server are never touched.
+          rsync -az --delete dist/   "deploy:$DEPLOY_PATH/dist/"
+          rsync -az --delete server/ "deploy:$DEPLOY_PATH/server/"
+          rsync -az package.json package-lock.json ecosystem.config.cjs "deploy:$DEPLOY_PATH/"
+
+      - name: Install and restart on server
+        if: env.SSH_HOST != '' && env.DEPLOY_PATH != ''
+        run: |
+          ssh deploy "bash -s" <<REMOTE
+          set -euo pipefail
+          cd '$DEPLOY_PATH'
+          [ -f .env ] || echo "WARNING: $DEPLOY_PATH/.env is missing, so the forms cannot send email."
+          npm ci --omit=dev --no-audit --no-fund
+          pm2 startOrReload ecosystem.config.cjs --update-env
+          pm2 save
+          REMOTE
+
+      - name: Health check
+        if: env.SSH_HOST != '' && env.DEPLOY_PATH != ''
+        run: |
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if ssh deploy "curl -fsS http://127.0.0.1:$APP_PORT/api/health"; then
+              echo; echo "Site is live."; exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::The server did not answer on port $APP_PORT. Check 'pm2 logs amaan-knitwears' on the server."
+          exit 1

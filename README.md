@@ -23,6 +23,8 @@ npm start             # serves dist/ + /api on PORT (default 8787)
 
 `npm start` serves the website and API together, with security headers (CSP, HSTS, nosniff, frame-ancestors, referrer and permissions policy) and long-term caching for hashed assets. Put it behind Nginx or a platform such as Render, Railway, Fly.io or a VPS, and set `TRUST_PROXY=1` so rate limiting sees real visitor IPs.
 
+**Automatic deploys:** every push to `main` builds the site and deploys it to the VPS through GitHub Actions. One-time setup: [deploy/SETUP.md](deploy/SETUP.md).
+
 **Static hosting + separate API:** deploy `dist/` to any static host (Netlify, Vercel, Cloudflare Pages), run `server/` elsewhere, build with `VITE_API_BASE=https://api.yourdomain.com`, and set `ALLOWED_ORIGINS=https://www.yourdomain.com` on the API.
 
 ## Editing content
