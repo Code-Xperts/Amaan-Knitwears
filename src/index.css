@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Manrope Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand palette */
+  --color-navy: #14283b;
+  --color-navy-deep: #0d1b29;
+  --color-navy-soft: #1c3550;
+  --color-teal: #167d8d;
+  --color-teal-dark: #11636f;
+  --color-teal-tint: #e7f2f4;
+  --color-copper: #c89b6d;
+  --color-copper-light: #dcbd9c;
+  --color-copper-ink: #8a6236; /* copper for text on light backgrounds (5.4:1) */
+  --color-paper: #f8f9fb;
+  --color-ink: #172b3a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-earth: #efebe3;
+  --color-moss: #2f6b4f;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-balance;
+    letter-spacing: -0.02em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-teal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-copper);
+  }
+  .on-light :focus-visible {
+    outline-color: var(--color-teal);
+  }
+  ::selection {
+    background: var(--color-teal);
+    color: #fff;
+  }
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+  }
+  .section-y {
+    @apply py-20 sm:py-24 lg:py-32;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-teal;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-px w-8 bg-copper;
+  }
+  .on-dark .eyebrow {
+    @apply text-copper-light;
+  }
+  .h-section {
+    @apply font-display text-[2rem] font-bold leading-[1.1] text-navy sm:text-[2.5rem] lg:text-[3rem];
+  }
+  .on-dark .h-section {
+    @apply text-white;
+  }
+  .lead {
+    @apply text-base leading-relaxed text-muted sm:text-lg;
+  }
+  .on-dark .lead {
+    @apply text-white/70;
+  }
+  .field {
+    @apply block w-full rounded-md border border-line bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-slate-400 transition-colors duration-200 hover:border-slate-300 focus:border-teal focus:ring-2 focus:ring-teal/25 focus:outline-none aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:ring-red-600/20;
+    min-height: 48px;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .field-error {
+    @apply mt-1.5 flex items-center gap-1.5 text-sm text-red-700;
+  }
+}
+
+/* Thread texture used on dark CTA bands */
+.texture-threads {
+  background-image:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 6px);
+}
+
+/* Scroll indicator (hero) */
+@keyframes scroll-dot {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+.animate-scroll-dot {
+  animation: scroll-dot 2s var(--ease-out-soft) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll-dot { animation: none; opacity: 1; }
+}
