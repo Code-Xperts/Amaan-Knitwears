@@ -22,6 +22,7 @@ jobs:
     environment: production
     env:
       SSH_HOST: ${{ secrets.SSH_HOST }}
+      HAS_SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY != '' }}
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
 
     steps:
@@ -45,9 +46,13 @@ jobs:
         if: env.SSH_HOST == '' && env.FTP_SERVER == ''
         run: echo "::warning::Build passed, but nothing was uploaded. Add the SSH (or FTP) secrets described in deploy/SETUP.md."
 
+      - name: Skip deploy (SSH private key missing)
+        if: env.SSH_HOST != '' && env.HAS_SSH_KEY != 'true'
+        run: echo "::warning::Build passed, but nothing was uploaded. Add the SSH_PRIVATE_KEY secret (see deploy/SETUP.md)."
+
       # ── Option A: SSH + rsync (preferred) ────────────────────────────────
       - name: Set up SSH
-        if: env.SSH_HOST != ''
+        if: env.SSH_HOST != '' && env.HAS_SSH_KEY == 'true'
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
@@ -75,11 +80,16 @@ jobs:
       # Copies the site into the web folder. Old hashed files in /assets are
       # removed; other files already in the folder are left alone.
       - name: Upload to Hostinger (SSH)
-        if: env.SSH_HOST != ''
+        if: env.SSH_HOST != '' && env.HAS_SSH_KEY == 'true'
         env:
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH || 'public_html' }}
         run: |
-          ssh hostinger "mkdir -p '$DEPLOY_PATH'"
+          # Refuse to create a new folder: a wrong path would put the site where nobody sees it.
+          if ! ssh hostinger "test -d '$DEPLOY_PATH'"; then
+            echo "::error::Folder '$DEPLOY_PATH' does not exist on the server. Set the DEPLOY_PATH variable to one of:"
+            ssh hostinger 'ls -d domains/*/public_html 2>/dev/null' || true
+            exit 1
+          fi
           rsync -rlz --checksum --exclude 'assets/' dist/ "hostinger:$DEPLOY_PATH/"
           rsync -rlz --checksum --delete dist/assets/ "hostinger:$DEPLOY_PATH/assets/"
 
@@ -98,7 +108,7 @@ jobs:
           timeout: 120000
 
       - name: Check the live site
-        if: (env.SSH_HOST != '' || env.FTP_SERVER != '') && vars.SITE_URL != ''
+        if: ((env.SSH_HOST != '' && env.HAS_SSH_KEY == 'true') || (env.SSH_HOST == '' && env.FTP_SERVER != '')) && vars.SITE_URL != ''
         run: |
           for i in 1 2 3 4 5; do
             if curl -fsSL "${{ vars.SITE_URL }}" | grep -q 'Amaan Knitwears'; then echo "Site is live: ${{ vars.SITE_URL }}"; exit 0; fi
