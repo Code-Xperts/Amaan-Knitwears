@@ -82,7 +82,7 @@ jobs:
       - name: Upload to Hostinger (SSH)
         if: env.SSH_HOST != '' && env.HAS_SSH_KEY == 'true'
         env:
-          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || 'public_html' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || vars.DEPLOY_PATH || 'public_html' }}
         run: |
           # Refuse to create a new folder: a wrong path would put the site where nobody sees it.
           if ! ssh hostinger "test -d '$DEPLOY_PATH'"; then
