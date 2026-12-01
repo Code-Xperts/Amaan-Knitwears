@@ -22,7 +22,8 @@ jobs:
     environment: production
     env:
       SSH_HOST: ${{ secrets.SSH_HOST }}
-      HAS_SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY != '' }}
+      # SSH login: password (SSH_PASSWORD) if set, otherwise the key (SSH_PRIVATE_KEY)
+      HAS_SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY != '' || secrets.SSH_PASSWORD != '' }}
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
 
     steps:
@@ -46,9 +47,9 @@ jobs:
         if: env.SSH_HOST == '' && env.FTP_SERVER == ''
         run: echo "::warning::Build passed, but nothing was uploaded. Add the SSH (or FTP) secrets described in deploy/SETUP.md."
 
-      - name: Skip deploy (SSH private key missing)
+      - name: Skip deploy (SSH login missing)
         if: env.SSH_HOST != '' && env.HAS_SSH_KEY != 'true'
-        run: echo "::warning::Build passed, but nothing was uploaded. Add the SSH_PRIVATE_KEY secret (see deploy/SETUP.md)."
+        run: echo "::warning::Build passed, but nothing was uploaded. Add the SSH_PASSWORD (or SSH_PRIVATE_KEY) secret (see deploy/SETUP.md)."
 
       # ── Option A: SSH + rsync (preferred) ────────────────────────────────
       - name: Set up SSH
@@ -57,11 +58,20 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$SSH_PASSWORD" ]; then
+            sudo apt-get install -y -qq sshpass >/dev/null
+            AUTH="PreferredAuthentications password,keyboard-interactive
+            PubkeyAuthentication no"
+          else
+            printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            AUTH="IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes"
+          fi
           if [ -n "$SSH_KNOWN_HOSTS" ]; then
             printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           else
@@ -72,9 +82,8 @@ jobs:
             HostName $SSH_HOST
             User $SSH_USER
             Port $SSH_PORT
-            IdentityFile ~/.ssh/deploy_key
-            IdentitiesOnly yes
             StrictHostKeyChecking yes
+            $AUTH
           CFG
 
       # Copies the site into the web folder. Old hashed files in /assets are
@@ -83,9 +92,12 @@ jobs:
         if: env.SSH_HOST != '' && env.HAS_SSH_KEY == 'true'
         env:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || vars.DEPLOY_PATH || 'public_html' }}
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
         run: |
-          if ! ssh -o BatchMode=yes hostinger true; then
-            echo "::error::Hostinger refused the SSH login. Add the deploy public key in hPanel → Advanced → SSH Access → SSH keys (see deploy/SETUP.md)."
+          # With a password, every ssh/rsync call goes through sshpass (reads $SSHPASS).
+          if [ -n "$SSHPASS" ]; then ssh() { sshpass -e /usr/bin/ssh "$@"; }; RSH="sshpass -e /usr/bin/ssh"; else RSH="ssh"; fi
+          if ! ssh hostinger true; then
+            echo "::error::Hostinger refused the SSH login. Check SSH_PASSWORD (hPanel → Advanced → SSH Access) or the deploy key (see deploy/SETUP.md)."
             exit 1
           fi
           # Refuse to create a new folder: a wrong path would put the site where nobody sees it.
@@ -94,8 +106,8 @@ jobs:
             ssh hostinger 'ls -d domains/*/public_html 2>/dev/null' || true
             exit 1
           fi
-          rsync -rlz --checksum --exclude 'assets/' dist/ "hostinger:$DEPLOY_PATH/"
-          rsync -rlz --checksum --delete dist/assets/ "hostinger:$DEPLOY_PATH/assets/"
+          rsync -rlz --checksum -e "$RSH" --exclude 'assets/' dist/ "hostinger:$DEPLOY_PATH/"
+          rsync -rlz --checksum -e "$RSH" --delete dist/assets/ "hostinger:$DEPLOY_PATH/assets/"
 
       # ── Option B: FTP (uploads only changed files) ──────────────────────
       - name: Upload to Hostinger (FTP)
