@@ -84,6 +84,10 @@ jobs:
         env:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || vars.DEPLOY_PATH || 'public_html' }}
         run: |
+          if ! ssh -o BatchMode=yes hostinger true; then
+            echo "::error::Hostinger refused the SSH login. Add the deploy public key in hPanel → Advanced → SSH Access → SSH keys (see deploy/SETUP.md)."
+            exit 1
+          fi
           # Refuse to create a new folder: a wrong path would put the site where nobody sees it.
           if ! ssh hostinger "test -d '$DEPLOY_PATH'"; then
             echo "::error::Folder '$DEPLOY_PATH' does not exist on the server. Set the DEPLOY_PATH variable to one of:"
