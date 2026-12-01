@@ -1,5 +1,5 @@
-# Builds the site on every push to main and uploads it to Hostinger by FTP.
-# One-time setup (FTP secrets): see deploy/SETUP.md
+# Builds the site on every push to main and uploads it to Hostinger.
+# Uses SSH (rsync) when SSH_HOST is set, otherwise FTP. One-time setup: see deploy/SETUP.md
 name: Deploy
 
 on:
@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 20
     environment: production
     env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
 
     steps:
@@ -41,12 +42,50 @@ jobs:
         run: npm run build
 
       - name: Skip deploy (Hostinger not configured yet)
-        if: env.FTP_SERVER == ''
-        run: echo "::warning::Build passed, but nothing was uploaded. Add the FTP_SERVER, FTP_USERNAME and FTP_PASSWORD secrets (see deploy/SETUP.md)."
+        if: env.SSH_HOST == '' && env.FTP_SERVER == ''
+        run: echo "::warning::Build passed, but nothing was uploaded. Add the SSH (or FTP) secrets described in deploy/SETUP.md."
 
-      # Uploads only changed files. Files it never uploaded are left alone.
-      - name: Upload to Hostinger
-        if: env.FTP_SERVER != ''
+      # ── Option A: SSH + rsync (preferred) ────────────────────────────────
+      - name: Set up SSH
+        if: env.SSH_HOST != ''
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" > ~/.ssh/known_hosts
+          fi
+          cat > ~/.ssh/config <<CFG
+          Host hostinger
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          CFG
+
+      # Copies the site into the web folder. Old hashed files in /assets are
+      # removed; other files already in the folder are left alone.
+      - name: Upload to Hostinger (SSH)
+        if: env.SSH_HOST != ''
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || 'public_html' }}
+        run: |
+          ssh hostinger "mkdir -p '$DEPLOY_PATH'"
+          rsync -rlz --checksum --exclude 'assets/' dist/ "hostinger:$DEPLOY_PATH/"
+          rsync -rlz --checksum --delete dist/assets/ "hostinger:$DEPLOY_PATH/assets/"
+
+      # ── Option B: FTP (uploads only changed files) ──────────────────────
+      - name: Upload to Hostinger (FTP)
+        if: env.SSH_HOST == '' && env.FTP_SERVER != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -59,11 +98,11 @@ jobs:
           timeout: 120000
 
       - name: Check the live site
-        if: env.FTP_SERVER != '' && vars.SITE_URL != ''
+        if: (env.SSH_HOST != '' || env.FTP_SERVER != '') && vars.SITE_URL != ''
         run: |
           for i in 1 2 3 4 5; do
             if curl -fsSL "${{ vars.SITE_URL }}" | grep -q 'Amaan Knitwears'; then echo "Site is live: ${{ vars.SITE_URL }}"; exit 0; fi
             sleep 5
           done
-          echo "::error::${{ vars.SITE_URL }} did not return the website. Check the FTP folder (FTP_SERVER_DIR)."
+          echo "::error::${{ vars.SITE_URL }} did not return the website. Check the upload folder (DEPLOY_PATH / FTP_SERVER_DIR)."
           exit 1
