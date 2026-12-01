@@ -1,88 +1,47 @@
-# Automatic deployment (GitHub Actions → VPS)
+# Automatic deployment (GitHub Actions → Hostinger)
 
-Every push to `main` runs `.github/workflows/deploy.yml`, which:
-
-1. installs dependencies, lints and builds the site on GitHub
-2. copies `dist/`, `server/`, `package.json`, `package-lock.json` and `ecosystem.config.cjs` to the server over SSH
-3. runs `npm ci --omit=dev` and restarts the app with PM2
-4. checks `/api/health` and fails the run if the site is not answering
-
-The server's `.env` and `node_modules` are never overwritten. You can also deploy by hand from **Actions → Deploy → Run workflow**.
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and uploads `dist/` to Hostinger's `public_html` folder by FTP. Only changed files are uploaded. You can also deploy by hand from **Actions → Deploy → Run workflow**.
 
 Until the secrets below are added, the workflow only builds and shows a warning. It does not fail.
 
-## 1. Prepare the server (once)
+The website is fully static (HTML, CSS, JavaScript and images), so it runs on any Hostinger plan, including **WordPress Starter**. No Node.js, PHP or database is needed.
 
-Ubuntu/Debian VPS, logged in as a sudo user:
+## 1. Prepare Hostinger (once)
 
-```bash
-# Node.js 22 (system-wide, so non-interactive SSH can find it), PM2, Nginx, rsync
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt-get install -y nodejs nginx rsync
-sudo npm install -g pm2
+1. **hPanel → Websites → amaanknitwears.com → Dashboard.**
+2. **Remove WordPress from this domain** if it is installed (hPanel → WordPress → Overview → ⋮ → Uninstall), or delete its files from `public_html` in the **File Manager**. Otherwise the old WordPress files stay on the server next to the new site.
+3. **Turn on SSL:** hPanel → Security → SSL → install the free certificate. The site redirects all visitors to HTTPS.
 
-# A dedicated deploy user and the app folder
-sudo adduser --disabled-password --gecos "" deploy
-sudo mkdir -p /var/www/amaan-knitwears
-sudo chown deploy:deploy /var/www/amaan-knitwears
+## 2. Get the FTP details
 
-# Start PM2 on boot for the deploy user
-sudo env PATH=$PATH pm2 startup systemd -u deploy --hp /home/deploy
-```
+hPanel → **Files → FTP Accounts**. Note:
 
-Create the secrets file on the server (copy the values from `.env.example`):
-
-```bash
-sudo -u deploy nano /var/www/amaan-knitwears/.env
-# SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_TO
-# PORT=8787
-# TRUST_PROXY=1        ← required behind Nginx
-sudo chmod 600 /var/www/amaan-knitwears/.env
-```
-
-Nginx and HTTPS: copy `deploy/nginx.conf` to `/etc/nginx/sites-available/amaanknitwears`, enable it, then run `sudo certbot --nginx -d amaanknitwears.com -d www.amaanknitwears.com`. Point the domain's A record at the server's IP first.
-
-## 2. Create a deploy key
-
-On your own computer:
-
-```bash
-ssh-keygen -t ed25519 -C "github-actions-deploy" -f amaan_deploy -N ""
-```
-
-Put the **public** key on the server:
-
-```bash
-sudo -u deploy mkdir -p /home/deploy/.ssh
-sudo -u deploy tee -a /home/deploy/.ssh/authorized_keys < amaan_deploy.pub
-sudo chmod 700 /home/deploy/.ssh && sudo chmod 600 /home/deploy/.ssh/authorized_keys
-```
-
-Get the server's host fingerprint (from your computer):
-
-```bash
-ssh-keyscan -H YOUR_SERVER_IP
-```
+- **FTP IP / hostname**, e.g. `ftp.amaanknitwears.com` or an IP address
+- **FTP username**, e.g. `u123456789` or `u123456789.amaanknitwears.com`
+- **FTP password**: use **Change FTP password** if you don't know it
+- **Port**: `21`
 
 ## 3. Add the GitHub secrets
 
-GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**:
+GitHub repo → **Settings → Secrets and variables → Actions**.
+
+**Secrets** tab → **New repository secret**:
 
 | Secret | Value |
 |---|---|
-| `SSH_HOST` | Server IP or hostname |
-| `SSH_USER` | `deploy` |
-| `SSH_PRIVATE_KEY` | Full contents of the `amaan_deploy` file (private key) |
-| `DEPLOY_PATH` | `/var/www/amaan-knitwears` |
-| `SSH_KNOWN_HOSTS` | Output of `ssh-keyscan -H YOUR_SERVER_IP` (recommended) |
-| `SSH_PORT` | Only if SSH is not on port 22 |
+| `FTP_SERVER` | FTP hostname or IP from hPanel |
+| `FTP_USERNAME` | FTP username from hPanel |
+| `FTP_PASSWORD` | FTP password |
 
-Optional **variables** (same page, Variables tab): `APP_PORT` if `.env` uses a port other than 8787, and `VITE_API_BASE` only if the API runs on a different domain.
+**Variables** tab (optional):
 
-Then delete the local `amaan_deploy` files, or keep them somewhere safe. Never commit them.
+| Variable | Value |
+|---|---|
+| `SITE_URL` | `https://amaanknitwears.com`. After uploading, the workflow checks that the site loads. |
+| `FTP_SERVER_DIR` | Only if the upload lands in the wrong folder. Default is `public_html/`. Use `/` if your FTP account already opens inside `public_html`. |
 
 ## 4. Deploy
 
-Push to `main`, or run the workflow from the Actions tab. Follow progress under **Actions → Deploy**.
+Push to `main`, or run the workflow from the Actions tab. Follow progress under **Actions → Deploy**. The first upload sends every file and takes a few minutes. Later ones only send what changed.
 
-Useful server commands: `pm2 status`, `pm2 logs amaan-knitwears`, `pm2 restart amaan-knitwears`.
+**Note:** the workflow keeps a small `.ftp-deploy-sync-state.json` file in `public_html` to know what changed. Don't delete it (it is blocked from public view). If you do, the next run simply uploads everything again.

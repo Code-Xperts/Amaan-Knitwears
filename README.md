@@ -1,33 +1,25 @@
 # Amaan Knitwears: Corporate Website
 
 Single-page B2B website for a textile dyeing & processing company.
-**React 19 + Vite (JavaScript/JSX) · Tailwind CSS v4 · Framer Motion · Lucide**, with a small **Node/Express API** for the quotation and contact forms.
+**React 19 + Vite (JavaScript/JSX) · Tailwind CSS v4 · Framer Motion · Lucide**. Fully static: no backend, so it runs on any web host.
 
 ## Quick start
 
+`## Quick start
+
 ```bash
 npm install
-npm run dev           # website → http://localhost:5173
-npm run dev:server    # API     → http://localhost:8787 (in a second terminal)
+npm run dev           # → http://localhost:5173
+npm run build         # → dist/ (includes sitemap.xml, robots.txt and .htaccess)
 ```
 
-Vite forwards `/api/*` to the API server during development.
+## Deployment
 
-## Production
+Every push to `main` builds the site and uploads it to Hostinger (`public_html`) through GitHub Actions. One-time setup: [deploy/SETUP.md](deploy/SETUP.md).
 
-```bash
-cp .env.example .env  # fill in SMTP + MAIL_TO
-npm run build         # → dist/ (includes sitemap.xml, robots.txt)
-npm start             # serves dist/ + /api on PORT (default 8787)
-```
+`dist/` also works on any other static host (Netlify, Vercel, Cloudflare Pages). `public/.htaccess` adds HTTPS redirect, security headers (CSP, HSTS, nosniff, frame and referrer policy) and caching on Apache/LiteSpeed hosts like Hostinger.
 
-`npm start` serves the website and API together, with security headers (CSP, HSTS, nosniff, frame-ancestors, referrer and permissions policy) and long-term caching for hashed assets. Put it behind Nginx or a platform such as Render, Railway, Fly.io or a VPS, and set `TRUST_PROXY=1` so rate limiting sees real visitor IPs.
-
-**Automatic deploys:** every push to `main` builds the site and deploys it to the VPS through GitHub Actions. One-time setup: [deploy/SETUP.md](deploy/SETUP.md).
-
-**Static hosting + separate API:** deploy `dist/` to any static host (Netlify, Vercel, Cloudflare Pages), run `server/` elsewhere, build with `VITE_API_BASE=https://api.yourdomain.com`, and set `ALLOWED_ORIGINS=https://www.yourdomain.com` on the API.
-
-## Editing content
+t
 
 **All business content is in [`src/config/site.js`](src/config/site.js)**: company details, contact info, services, process steps, facilities, statistics, quality checks, certifications, industries, sustainability practices, gallery and footer. No component changes are needed.
 
@@ -49,19 +41,11 @@ To use real photography:
 4. Once every gallery item is `kind: 'photo'`, the "illustrative imagery" note disappears automatically.
 5. Optional hero video: set `hero.video` to a short, muted MP4 loop (under 4 MB). It is skipped for visitors who prefer reduced motion.
 
-## Forms & security
+## Forms
 
-| Protection | Where |
-|---|---|
-| Client validation, inline errors, error summary, preserved input | `src/components/forms/` |
-| Server validation + sanitising (zod) | `server/validation.js` |
-| Honeypot field + minimum fill time | client + `spamCheck()` |
-| Rate limiting (5 / 15 min / IP, configurable) | `server/index.js` |
-| Attachments: 1 file, ≤ 10 MB, type checked by **file signature**, renamed, memory-only | `server/index.js` |
-| HTML-escaped email body, header-injection-safe subject/reply-to | `server/mailer.js` |
-| SMTP credentials only in `.env` (git-ignored) | `.env.example` |
+There is no backend, so the forms don't send anything themselves. They check the input (errors appear below each field), then open the visitor's email app with the inquiry filled in and addressed to `contact.email`. The page then asks the visitor to press Send in their email app, and shows the email address and phone number as a fallback. It never claims the inquiry was received.
 
-**The site never shows a false success.** "Inquiry received" appears only after the SMTP server accepts the email. If mail isn't configured the API answers `503`, and if delivery fails it answers `502`. Either way the visitor sees an error and is pointed to the direct email and phone contacts.
+To add real form delivery later, connect a backend or a form service and change `buildMailto` in `src/lib/submit.js`.
 
 ## SEO
 
@@ -79,6 +63,6 @@ Generated at build time from `site.js` (see `seo.config.js`): title, meta descri
 - [ ] Replace the representative stock photos and machine illustrations with real facility photography
 - [ ] Add the Google Maps embed + directions link
 - [ ] Have `public/privacy.html` and `public/terms.html` reviewed, and set their effective dates
-- [ ] Configure SMTP in `.env` and send a test inquiry
+- [ ] Send a test inquiry from both forms and check it opens the email app addressed correctly
 - [ ] Re-generate `public/og-image.png` if branding changes
 - [ ] Run Lighthouse on the deployed URL

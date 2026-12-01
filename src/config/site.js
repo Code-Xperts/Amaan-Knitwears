@@ -101,15 +101,6 @@ export const social = {
   linkedin: '', // TODO(verify): full LinkedIn company URL. Empty = icon hidden.
 };
 
-/** Where forms submit. Override with VITE_API_BASE at build time if the API lives elsewhere. */
-export const forms = {
-  apiBase: import.meta.env?.VITE_API_BASE ?? '',
-  quoteEndpoint: '/api/quote',
-  contactEndpoint: '/api/contact',
-  maxAttachmentMB: 10,
-  acceptedAttachments: '.pdf,.jpg,.jpeg,.png,.webp',
-};
-
 export const nav = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },

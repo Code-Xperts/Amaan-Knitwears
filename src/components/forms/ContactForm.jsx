@@ -1,9 +1,9 @@
-import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { forms } from '../../config/site.js';
-import { EMAIL_RE, PHONE_RE, submitForm } from '../../lib/submit.js';
+import { AlertCircle, Send } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { EMAIL_RE, PHONE_RE, buildMailto } from '../../lib/submit.js';
 import { Button } from '../ui/Button.jsx';
-import { Field, Honeypot } from './Field.jsx';
+import { Field } from './Field.jsx';
+import { MailtoNotice } from './MailtoNotice.jsx';
 
 const LABELS = { c_name: 'Name', c_email: 'Email', c_phone: 'Phone', c_message: 'Message', c_consent: 'Consent' };
 const EMPTY = { c_name: '', c_email: '', c_phone: '', c_message: '', c_consent: false };
@@ -22,15 +22,8 @@ function validate(v) {
 export function ContactForm() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle');
-  const [serverError, setServerError] = useState('');
-  const [honey, setHoney] = useState('');
-  const startedAt = useRef(0);
+  const [mailto, setMailto] = useState('');
   const resultRef = useRef(null);
-
-  useEffect(() => {
-    startedAt.current = Date.now();
-  }, []);
 
   const set = (k) => (e) => {
     const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -38,9 +31,8 @@ export function ContactForm() {
     if (errors[k]) setErrors(({ [k]: _d, ...rest }) => rest);
   };
 
-  async function onSubmit(e) {
+  function onSubmit(e) {
     e.preventDefault();
-    if (status === 'submitting') return;
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length) {
@@ -49,67 +41,26 @@ export function ContactForm() {
       requestAnimationFrame(() => document.getElementById(first)?.focus());
       return;
     }
-    setStatus('submitting');
-    setServerError('');
-    const fd = new FormData();
-    fd.append('name', values.c_name.trim());
-    fd.append('email', values.c_email.trim());
-    fd.append('phone', values.c_phone.trim());
-    fd.append('message', values.c_message.trim());
-    fd.append('consent', String(values.c_consent));
-    fd.append('website', honey);
-    fd.append('startedAt', String(startedAt.current));
-    try {
-      await submitForm(forms.contactEndpoint, fd);
-      setStatus('success');
-      setValues(EMPTY);
-      requestAnimationFrame(() => resultRef.current?.focus());
-    } catch (err) {
-      if (err.fieldErrors) {
-        const mapped = Object.fromEntries(Object.entries(err.fieldErrors).map(([k, v]) => [`c_${k}`, v]));
-        setErrors(mapped);
-      }
-      setServerError(err.message);
-      setStatus('error');
-      requestAnimationFrame(() => resultRef.current?.focus());
-    }
+    const href = buildMailto(`Website message: ${values.c_name.trim()}`, [
+      ['Name', values.c_name.trim()],
+      ['Email', values.c_email.trim()],
+      ['Phone', values.c_phone.trim()],
+      ['Message', values.c_message.trim()],
+    ]);
+    setMailto(href);
+    window.location.href = href;
+    requestAnimationFrame(() => resultRef.current?.focus());
   }
 
-  if (status === 'success') {
-    return (
-      <div ref={resultRef} tabIndex={-1} role="status" className="flex h-full min-h-[360px] flex-col items-center justify-center rounded-lg border border-line bg-white p-10 text-center">
-        <CheckCircle2 className="size-10 text-teal" aria-hidden="true" />
-        <h3 className="mt-5 font-display text-xl font-bold text-navy">Message received</h3>
-        <p className="mt-2 max-w-sm text-muted">Thank you for getting in touch. Our team will reply shortly.</p>
-        <Button
-          as="button"
-          type="button"
-          variant="secondary"
-          className="mt-7"
-          onClick={() => {
-            startedAt.current = Date.now();
-            setStatus('idle');
-          }}
-        >
-          Send another message
-        </Button>
-      </div>
-    );
+  if (mailto) {
+    return <MailtoNotice href={mailto} resultRef={resultRef} className="h-full min-h-[360px] rounded-lg border border-line bg-white" onBack={() => setMailto('')} />;
   }
 
-  const submitting = status === 'submitting';
   return (
     <form noValidate onSubmit={onSubmit} className="relative space-y-5 rounded-lg border border-line bg-white p-6 sm:p-8" aria-labelledby="contact-form-title">
       <h3 id="contact-form-title" className="font-display text-xl font-bold text-navy">
         Send us a message
       </h3>
-      {status === 'error' && serverError && (
-        <div ref={resultRef} tabIndex={-1} role="alert" className="flex gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>{serverError}</p>
-        </div>
-      )}
-      <Honeypot value={honey} onChange={setHoney} />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="c_name" label={LABELS.c_name} required error={errors.c_name}>
           {(p) => <input {...p} type="text" autoComplete="name" className="field" value={values.c_name} onChange={set('c_name')} maxLength={100} />}
@@ -150,17 +101,12 @@ export function ContactForm() {
           </p>
         )}
       </div>
-      <Button as="button" type="submit" disabled={submitting} aria-busy={submitting}>
-        {submitting ? (
-          <>
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Sending…
-          </>
-        ) : (
-          <>
-            Send Message <Send className="size-4" aria-hidden="true" />
-          </>
-        )}
-      </Button>
+      <div>
+        <Button as="button" type="submit">
+          Send Message <Send className="size-4" aria-hidden="true" />
+        </Button>
+        <p className="mt-3 text-xs text-muted">Opens your email app with your message filled in.</p>
+      </div>
     </form>
   );
 }

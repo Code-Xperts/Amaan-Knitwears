@@ -35,13 +35,3 @@ export function Field({ id, label, required, error, hint, className = '', childr
     </div>
   );
 }
-
-/** Invisible to people, tempting to bots. Server rejects submissions that fill it. */
-export function Honeypot({ value, onChange }) {
-  return (
-    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-      <label htmlFor="website">Website</label>
-      <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
-    </div>
-  );
-}

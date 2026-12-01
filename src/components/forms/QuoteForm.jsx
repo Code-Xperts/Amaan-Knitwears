@@ -1,10 +1,11 @@
-import { AlertCircle, CheckCircle2, Loader2, Paperclip, Send, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { enabledServices, forms, itServices, quote } from '../../config/site.js';
+import { AlertCircle, Send } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { enabledServices, itServices, quote } from '../../config/site.js';
 import { useQuote } from '../../lib/quoteStore.js';
-import { EMAIL_RE, PHONE_RE, submitForm } from '../../lib/submit.js';
+import { EMAIL_RE, PHONE_RE, buildMailto } from '../../lib/submit.js';
 import { Button } from '../ui/Button.jsx';
-import { Field, Honeypot } from './Field.jsx';
+import { Field } from './Field.jsx';
+import { MailtoNotice } from './MailtoNotice.jsx';
 
 const LABELS = {
   fullName: 'Full Name',
@@ -17,7 +18,6 @@ const LABELS = {
   quantity: 'Estimated Quantity',
   deliveryDate: 'Required Delivery Date',
   requirements: 'Project Requirements',
-  attachment: 'Attachment',
   consent: 'Consent',
 };
 
@@ -26,10 +26,9 @@ const EMPTY = {
   quantity: '', deliveryDate: '', requirements: '', consent: false,
 };
 
-const ALLOWED_EXT = forms.acceptedAttachments.split(',');
 const today = () => new Date().toISOString().slice(0, 10);
 
-function validate(v, file) {
+function validate(v) {
   const e = {};
   const t = (k) => v[k].trim();
   if (t('fullName').length < 2) e.fullName = 'Enter your full name';
@@ -45,11 +44,6 @@ function validate(v, file) {
   if (v.deliveryDate && v.deliveryDate < today()) e.deliveryDate = 'Choose today or a future date';
   if (t('requirements').length < 20) e.requirements = 'Add a few more details (at least 20 characters)';
   else if (t('requirements').length > 3000) e.requirements = 'Use 3,000 characters or fewer';
-  if (file) {
-    const ext = `.${file.name.split('.').pop().toLowerCase()}`;
-    if (!ALLOWED_EXT.includes(ext)) e.attachment = 'Upload a PDF, JPG, PNG or WebP file';
-    else if (file.size > forms.maxAttachmentMB * 1024 * 1024) e.attachment = `File must be ${forms.maxAttachmentMB} MB or smaller`;
-  }
   if (!v.consent) e.consent = 'Please confirm so we can respond to your inquiry';
   return e;
 }
@@ -57,18 +51,9 @@ function validate(v, file) {
 export function QuoteForm() {
   const { service: preselected } = useQuote();
   const [values, setValues] = useState(EMPTY);
-  const [file, setFile] = useState(null);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // idle | submitting | success | error
-  const [serverError, setServerError] = useState('');
-  const [honey, setHoney] = useState('');
-  const startedAt = useRef(0);
-  const fileRef = useRef(null);
+  const [mailto, setMailto] = useState(''); // set after a valid submit → shows the "finish in your email app" step
   const resultRef = useRef(null);
-
-  useEffect(() => {
-    startedAt.current = Date.now();
-  }, []);
 
   // Sync a service chosen via a "Learn More" link (adjust state during render, no effect needed)
   const [lastPreselected, setLastPreselected] = useState(preselected);
@@ -84,27 +69,20 @@ export function QuoteForm() {
   };
 
   const onBlur = (k) => () => {
-    const msg = validate(values, file)[k];
+    const msg = validate(values)[k];
     if (msg && (values[k] !== '' || k === 'email')) setErrors((er) => ({ ...er, [k]: msg }));
   };
 
-  const onFile = (e) => {
-    const f = e.target.files?.[0] ?? null;
-    setFile(f);
-    const msg = f ? validate({ ...values, consent: true }, f).attachment : undefined;
-    setErrors(({ attachment: _a, ...rest }) => (msg ? { ...rest, attachment: msg } : rest));
-  };
+  const isIT = values.service === itServices.id;
+  const svcOptions = [
+    ...enabledServices.map((s) => ({ value: s.id, label: s.title })),
+    ...(itServices.items.some((i) => i.enabled) ? [{ value: itServices.id, label: `IT / Software Development (${itServices.partner})` }] : []),
+    { value: 'other', label: 'Other / Not sure yet' },
+  ];
 
-  const clearFile = () => {
-    setFile(null);
-    if (fileRef.current) fileRef.current.value = '';
-    setErrors(({ attachment: _a, ...rest }) => rest);
-  };
-
-  async function onSubmit(e) {
+  function onSubmit(e) {
     e.preventDefault();
-    if (status === 'submitting') return;
-    const found = validate(values, file);
+    const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length) {
       // Move focus to the first invalid field; its error is shown directly below it
@@ -112,60 +90,35 @@ export function QuoteForm() {
       requestAnimationFrame(() => document.getElementById(first)?.focus());
       return;
     }
-    setStatus('submitting');
-    setServerError('');
-    const fd = new FormData();
-    Object.entries(values).forEach(([k, v]) => fd.append(k, typeof v === 'boolean' ? String(v) : v.trim()));
-    if (file) fd.append('attachment', file);
-    fd.append('website', honey);
-    fd.append('startedAt', String(startedAt.current));
-    try {
-      await submitForm(forms.quoteEndpoint, fd);
-      setStatus('success');
-      setValues(EMPTY);
-      clearFile();
-      requestAnimationFrame(() => resultRef.current?.focus());
-    } catch (err) {
-      if (err.fieldErrors) setErrors(err.fieldErrors);
-      setServerError(err.message);
-      setStatus('error');
-      requestAnimationFrame(() => resultRef.current?.focus());
-    }
+    const svc = svcOptions.find((o) => o.value === values.service)?.label ?? values.service;
+    const href = buildMailto(`Quotation request: ${values.companyName.trim()} · ${svc}`, [
+      [LABELS.fullName, values.fullName.trim()],
+      [LABELS.companyName, values.companyName.trim()],
+      [LABELS.email, values.email.trim()],
+      [LABELS.phone, values.phone.trim()],
+      [LABELS.country, values.country.trim()],
+      [LABELS.service, svc],
+      [LABELS.material, isIT ? '' : values.material],
+      [LABELS.quantity, values.quantity.trim()],
+      [LABELS.deliveryDate, values.deliveryDate],
+      [LABELS.requirements, values.requirements.trim()],
+    ]);
+    setMailto(href);
+    window.location.href = href;
+    requestAnimationFrame(() => resultRef.current?.focus());
   }
 
-  if (status === 'success') {
+  if (mailto) {
     return (
-      <div ref={resultRef} tabIndex={-1} role="status" className="flex min-h-[420px] flex-col items-center justify-center rounded-lg bg-white p-10 text-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-teal-tint text-teal">
-          <CheckCircle2 className="size-8" aria-hidden="true" />
-        </span>
-        <h3 className="mt-6 font-display text-2xl font-bold text-navy">Inquiry received</h3>
-        <p className="mt-3 max-w-md leading-relaxed text-muted">
-          Thank you. Your request has reached our team. {quote.responseNote}
-        </p>
-        <Button
-          as="button"
-          type="button"
-          variant="secondary"
-          className="mt-8"
-          onClick={() => {
-            startedAt.current = Date.now();
-            setStatus('idle');
-          }}
-        >
-          Send another inquiry
-        </Button>
-      </div>
+      <MailtoNotice
+        href={mailto}
+        resultRef={resultRef}
+        className="min-h-[420px] rounded-lg bg-white"
+        onBack={() => setMailto('')}
+      />
     );
   }
 
-  const submitting = status === 'submitting';
-  const isIT = values.service === itServices.id;
-  const svcOptions = [
-    ...enabledServices.map((s) => ({ value: s.id, label: s.title })),
-    ...(itServices.items.some((i) => i.enabled) ? [{ value: itServices.id, label: `IT / Software Development (${itServices.partner})` }] : []),
-    { value: 'other', label: 'Other / Not sure yet' },
-  ];
 
   return (
     <form noValidate onSubmit={onSubmit} className="relative space-y-6 rounded-lg bg-white p-6 sm:p-8 lg:p-10" aria-describedby="quote-form-note">
@@ -176,14 +129,7 @@ export function QuoteForm() {
         </p>
       </div>
 
-      {status === 'error' && serverError && (
-        <div ref={resultRef} tabIndex={-1} role="alert" className="flex gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>{serverError}</p>
-        </div>
-      )}
 
-      <Honeypot value={honey} onChange={setHoney} />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="fullName" label={LABELS.fullName} required error={errors.fullName}>
@@ -243,27 +189,6 @@ export function QuoteForm() {
         {(p) => <textarea {...p} rows={5} className="field resize-y" value={values.requirements} onChange={set('requirements')} onBlur={onBlur('requirements')} maxLength={3000} />}
       </Field>
 
-      <Field id="attachment" label="Shade references or specifications" error={errors.attachment} hint={`PDF, JPG, PNG or WebP · up to ${forms.maxAttachmentMB} MB`}>
-        {(p) => (
-          <div>
-            <label
-              htmlFor="attachment"
-              className="flex min-h-14 cursor-pointer items-center gap-3 rounded-md border border-dashed border-slate-300 bg-paper px-4 py-3 text-sm transition-colors hover:border-teal focus-within:border-teal"
-            >
-              <Paperclip className="size-4 shrink-0 text-teal" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate text-muted">{file ? file.name : 'Choose a file to attach'}</span>
-              <span className="shrink-0 font-semibold text-teal">Browse</span>
-              <input {...p} ref={fileRef} type="file" accept={forms.acceptedAttachments} onChange={onFile} className="sr-only" required={false} />
-            </label>
-            {file && (
-              <button type="button" onClick={clearFile} className="mt-2 inline-flex min-h-10 cursor-pointer items-center gap-1.5 text-sm text-muted hover:text-navy">
-                <X className="size-4" aria-hidden="true" /> Remove attachment
-              </button>
-            )}
-          </div>
-        )}
-      </Field>
-
       <div>
         <label htmlFor="consent" className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted">
           <input
@@ -292,17 +217,12 @@ export function QuoteForm() {
         )}
       </div>
 
-      <Button as="button" type="submit" disabled={submitting} aria-busy={submitting} className="w-full sm:w-auto">
-        {submitting ? (
-          <>
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Sending inquiry…
-          </>
-        ) : (
-          <>
-            Submit Quotation Request <Send className="size-4" aria-hidden="true" />
-          </>
-        )}
-      </Button>
+      <div>
+        <Button as="button" type="submit" className="w-full sm:w-auto">
+          Submit Quotation Request <Send className="size-4" aria-hidden="true" />
+        </Button>
+        <p className="mt-3 text-xs text-muted">Submitting opens your email app with your request filled in. You can attach shade references or specifications there.</p>
+      </div>
     </form>
   );
 }
