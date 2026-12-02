@@ -35,7 +35,7 @@ export function ITServices() {
               </Button>
               {itServices.website && (
                 <Button href={itServices.website} target="_blank" rel="noopener noreferrer" variant="secondary">
-                  Visit {itServices.partner}
+                  Visit website
                   <ArrowUpRight className="size-4" aria-hidden="true" />
                   <span className="sr-only"> (opens in a new tab)</span>
                 </Button>
@@ -77,7 +77,7 @@ export function ITServices() {
               <p className="eyebrow">Our Products</p>
               <h3 className="mt-4 font-display text-2xl font-bold text-navy sm:text-3xl">Software we build and run</h3>
             </div>
-            <p className="max-w-md text-muted">Products designed and developed by {itServices.partner}.</p>
+            <p className="max-w-md text-muted">Products designed and developed by {itServices.developer}.</p>
           </Reveal>
           <m.ul
             className="mt-10 grid gap-6 lg:grid-cols-2"

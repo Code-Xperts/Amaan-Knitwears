@@ -7,18 +7,18 @@ import * as site from './src/config/site.js';
 const { company, contact, social } = site;
 
 export const seo = {
-  title: 'Amaan Knitwears | Textile Dyeing & Processing Solutions',
+  title: 'Amaan Knitwears | Knitwear Fabric Dyeing, Washing & Finishing',
   description:
-    'Amaan Knitwears provides professional textile dyeing and processing solutions focused on colour consistency, quality, and reliable manufacturing partnerships.',
+    'Amaan Knitwears provides knitwear fabric dyeing, washing and finishing in Kasur, Pakistan, focused on colour consistency, quality and reliable manufacturing partnerships.',
   keywords: [
-    'Textile Dyeing Company',
-    'Yarn Dyeing',
+    'Knitwear Fabric Dyeing',
+    'Knitted Fabric Dyeing',
     'Fabric Dyeing',
-    'Textile Processing',
-    'Industrial Textile Dyeing',
+    'Fabric Washing',
+    'Fabric Finishing',
     'Textile Dyeing Pakistan',
-    'Textile Manufacturing',
-    'Custom Textile Dyeing',
+    'Fabric Dyeing Kasur',
+    'Software Development',
   ],
   ogImage: '/og-image.png',
   themeColor: '#14283B',

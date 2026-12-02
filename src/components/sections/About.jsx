@@ -19,7 +19,7 @@ export function About() {
           />
           <div className="absolute bottom-6 left-6 rounded-md bg-white/95 px-5 py-4 shadow-lg backdrop-blur sm:bottom-8 sm:left-8">
             <p className="font-display text-sm font-bold text-navy">Since {company.foundedYear}</p>
-            <p className="mt-0.5 text-xs text-muted">Fibre · Yarn · Fabric dyeing</p>
+            <p className="mt-0.5 text-xs text-muted">Knitwear fabric dyeing</p>
           </div>
         </Reveal>
 

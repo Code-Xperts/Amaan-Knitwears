@@ -37,20 +37,11 @@ const photo = (name, alt, credit, { hero = false } = {}) => ({
 });
 
 const IMG = {
-  yarnHanks: photo('dyed-yarn-hanks', 'Dyed yarn hanks in a spectrum of colours hanging in a dye workshop', pexels(3769010), { hero: true }),
   millFloor: photo('textile-mill-floor', 'Rows of industrial textile machines on a mill floor', pexels(18293962)),
-  windingLine: photo('yarn-winding-line', 'Operator working on a yarn winding line in a textile factory', pexels(39351225)),
   factoryWorker: photo('textile-factory-worker', 'Textile factory worker operating processing machinery', pexels(31336010)),
-  conesCreel: photo('yarn-cones-creel', 'Yarn cones loaded on a creel in a textile mill', pexels(6717035)),
-  threadCones: photo('thread-cones-machine', 'Coloured thread cones mounted on an industrial machine', pexels(19644395)),
-  spectrumCones: photo('colour-spectrum-cones', 'Wall of thread cones arranged across a colour spectrum', pexels(20190770)),
-  dyedSkeins: photo('dyed-yarn-skeins', 'Dyed yarn skeins in burgundy, red, grey and blue', pexels(2062069)),
-  naturalSkeins: photo('natural-yarn-skeins', 'Yarn skeins in natural grey, cream, blue and rose tones', pexels(2070676)),
   fabricRolls: photo('fabric-rolls-colours', 'Dyed fabric rolls in a range of colours', pexels(18359544)),
   stackedFabric: photo('stacked-dyed-fabric', 'Stacked folds of dyed fabric', pexels(365066)),
   indigoFabric: photo('indigo-dyed-fabric', 'Indigo-dyed fabric pieces laid out to dry', pexels(34558680)),
-  softwareTeam: photo('software-team', 'Two software developers reviewing code together on a laptop', pexels(12899191)),
-  cordSpools: photo('cord-spools', 'Spools of dyed cord and yarn in bright colours', pexels(15391103)),
   jetMachine: photo('jet-dyeing-machine', 'Stainless steel fabric dyeing machines in a dye house', {
     source: 'Wikimedia Commons',
     author: 'RAJIVVASUDEV',
@@ -64,11 +55,11 @@ const IMG = {
 export const company = {
   name: 'Amaan Knitwears',
   shortName: 'Amaan',
-  tagline: 'Textile Dyeing & Processing',
+  tagline: 'Knitwear Fabric Dyeing, Washing & Finishing',
   description:
-    'Amaan Knitwears provides professional textile dyeing and processing solutions focused on colour consistency, quality, and reliable manufacturing partnerships.',
+    'Amaan Knitwears provides knitwear fabric dyeing, washing and finishing focused on colour consistency, quality, and reliable manufacturing partnerships.',
   footerIntro:
-    'Since 2000, a textile dyeing and processing partner for garment manufacturers, textile businesses, brands and exporters, focused on consistent colour and dependable processing.',
+    'Since 2000, a knitwear fabric dyeing, washing and finishing partner for garment manufacturers, knitwear businesses, brands and exporters, focused on consistent colour and dependable processing.',
   siteUrl: 'https://www.amaanknitwears.com', // TODO(verify): production domain (used for canonical, sitemap, OG)
   foundedYear: 2000,
 };
@@ -113,16 +104,16 @@ export const nav = [
 ];
 
 export const hero = {
-  eyebrow: 'Textile Dyeing & Processing Solutions',
+  eyebrow: 'Knitwear Fabric Dyeing, Washing & Finishing',
   title: 'Where Colour Meets Precision.',
   description:
-    'Delivering reliable textile dyeing and processing solutions with a commitment to colour consistency, quality, and manufacturing excellence.',
+    'Delivering reliable knitwear fabric dyeing, washing and finishing with a commitment to colour consistency, quality, and manufacturing excellence.',
   primaryCta: { label: 'Explore Our Services', href: '#services' },
   secondaryCta: { label: 'Request a Quote', href: '#quote' },
-  image: IMG.yarnHanks,
+  image: IMG.fabricRolls,
   /** Optional muted background video (MP4/WebM, short loop, under 4 MB). Skipped for reduced-motion users. */
   video: '', // e.g. '/media/dyehouse-loop.mp4'
-  highlights: ['Yarn', 'Fabric', 'Fibre', 'Colour Matching'],
+  highlights: ['Knitwear Fabric Dyeing', 'Washing', 'Finishing'],
 };
 
 /**
@@ -140,8 +131,8 @@ export const about = {
   eyebrow: 'About Amaan Knitwears',
   title: 'Crafting Quality Through Every Thread.',
   paragraphs: [
-    'Amaan Knitwears is a textile dyeing and processing company focused on delivering consistent quality, precise colour results, and dependable manufacturing solutions.',
-    'We understand the importance of every stage of textile processing, from material preparation to the final finish. Our goal is to help textile businesses achieve the quality, appearance, and reliability their products demand.',
+    'Amaan Knitwears is a knitwear fabric dyeing, washing and finishing company focused on delivering consistent quality, precise colour results, and dependable manufacturing solutions.',
+    'We understand the importance of every stage of fabric processing, from preparation and dyeing to washing and the final finish. Our goal is to help knitwear businesses achieve the quality, appearance, and reliability their products demand.',
   ],
   image: IMG.millFloor,
   cta: { label: 'Discover Our Company', href: '#why-us' },
@@ -156,16 +147,13 @@ export const about = {
 
 export const services = {
   eyebrow: 'What We Do',
-  title: 'Professional Textile Dyeing Solutions.',
+  title: 'Knitwear Fabric Dyeing, Washing & Finishing.',
   description:
-    'Specialised processing solutions designed around the quality and production requirements of textile businesses.',
+    'Specialised fabric processing designed around the quality and production requirements of knitwear businesses.',
   items: [
-    { id: 'yarn-dyeing', enabled: true, title: 'Yarn Dyeing', description: 'Precision colouring of yarns according to customer shade and material requirements.', image: IMG.dyedSkeins },
-    { id: 'fabric-dyeing', enabled: true, title: 'Fabric Dyeing', description: 'Controlled dyeing solutions for textile fabrics with a focus on uniformity and consistency.', image: IMG.fabricRolls },
-    { id: 'fibre-dyeing', enabled: true, title: 'Fibre Dyeing', description: 'Colouring textile fibres for downstream manufacturing requirements.', image: IMG.cordSpools },
-    { id: 'colour-matching', enabled: true, title: 'Colour Matching', description: 'Shade development and colour matching according to customer-provided references.', image: IMG.spectrumCones },
-    { id: 'textile-finishing', enabled: true, title: 'Textile Finishing', description: 'Finishing processes designed to achieve the required textile appearance and characteristics.', image: IMG.stackedFabric },
-    { id: 'custom-solutions', enabled: true, title: 'Custom Dyeing Solutions', description: 'Tailored processing solutions based on material, colour, and production requirements.', image: IMG.threadCones },
+    { id: 'fabric-dyeing', enabled: true, title: 'Knitwear Fabric Dyeing', description: 'Controlled dyeing of knitted fabrics to customer shades, with a focus on uniformity and batch-to-batch consistency.', image: IMG.jetMachine },
+    { id: 'fabric-washing', enabled: true, title: 'Washing', description: 'Post-dyeing washing to remove unfixed dye and chemicals, improving fastness and preparing fabric for finishing.', image: IMG.indigoFabric },
+    { id: 'fabric-finishing', enabled: true, title: 'Finishing', description: 'Drying, compacting and finishing processes that give knitted fabric the required hand, width and dimensional stability.', image: IMG.stackedFabric },
   ],
 };
 
@@ -174,15 +162,15 @@ export const process = {
   title: 'Precision at Every Stage.',
   description:
     'A controlled, step-by-step workflow that keeps every batch aligned with your specifications, from intake to dispatch.',
-  image: IMG.jetMachine,
+  image: IMG.factoryWorker,
   steps: [
-    { icon: 'PackageOpen', title: 'Material Receiving', description: 'Receiving and inspecting textile materials according to customer specifications.' },
-    { icon: 'Layers', title: 'Material Preparation', description: 'Preparing materials for the selected dyeing process.' },
+    { icon: 'PackageOpen', title: 'Material Receiving', description: 'Receiving and inspecting knitted fabric according to customer specifications.' },
+    { icon: 'Layers', title: 'Material Preparation', description: 'Preparing fabric for the selected dyeing process.' },
     { icon: 'Pipette', title: 'Shade Development', description: 'Developing and matching colours according to customer requirements.' },
     { icon: 'Droplets', title: 'Dyeing Process', description: 'Applying colour using controlled processing conditions.' },
     { icon: 'Waves', title: 'Washing & Finishing', description: 'Completing the required post-dyeing treatment and finishing processes.' },
-    { icon: 'ScanSearch', title: 'Quality Inspection', description: 'Checking the final textile material against agreed quality requirements.' },
-    { icon: 'Truck', title: 'Packaging & Dispatch', description: 'Preparing processed materials for delivery.' },
+    { icon: 'ScanSearch', title: 'Quality Inspection', description: 'Checking the finished fabric against agreed quality requirements.' },
+    { icon: 'Truck', title: 'Packaging & Dispatch', description: 'Preparing processed fabric for delivery.' },
   ],
 };
 
@@ -191,16 +179,16 @@ export const infrastructure = {
   title: 'Built for Reliable Production.',
   description:
     'Our operations are organised around controlled processing, careful handling and consistent output, so that each order moves through the facility with the same attention to detail.',
-  image: IMG.factoryWorker,
-  secondaryImage: IMG.conesCreel,
+  image: IMG.millFloor,
+  secondaryImage: IMG.stackedFabric,
   /** Remove any facility the company does not have. */
   facilities: [
-    { icon: 'Factory', title: 'Textile Dyeing Machinery', description: 'Processing equipment for dyeing textile materials under controlled conditions.' },
+    { icon: 'Factory', title: 'Textile Dyeing Machinery', description: 'Processing equipment for dyeing knitted fabric under controlled conditions.' },
     { icon: 'FlaskConical', title: 'Colour Matching Laboratory', description: 'Shade development and lab-dip preparation against customer references.' },
     { icon: 'Warehouse', title: 'Production Facilities', description: 'Organised production areas for efficient batch processing.' },
     { icon: 'Sparkles', title: 'Finishing Equipment', description: 'Post-dyeing treatment to achieve the required hand and appearance.' },
     { icon: 'Microscope', title: 'Quality Testing', description: 'In-house checks at key stages of the processing journey.' },
-    { icon: 'Forklift', title: 'Material Handling', description: 'Careful movement and storage of raw and processed materials.' },
+    { icon: 'Forklift', title: 'Material Handling', description: 'Careful movement and storage of greige and processed fabric.' },
     { icon: 'PackageCheck', title: 'Packaging & Dispatch', description: 'Secure packing and coordinated delivery of finished orders.' },
   ],
   /** value: null shows the caption instead of a number. */
@@ -234,29 +222,8 @@ export const machinery = {
     {
       id: 'soft-flow', enabled: true, category: 'Dyeing',
       name: 'Soft-Flow / Jet Dyeing Machines',
-      description: 'Fabric is dyed in rope form while liquor and fabric circulate together, supporting even shade development on knitted and woven fabrics.',
+      description: 'Fabric is dyed in rope form while liquor and fabric circulate together, supporting even shade development on knitted fabrics.',
       image: IMG.jetMachine,
-      specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
-    },
-    {
-      id: 'package', enabled: true, category: 'Dyeing',
-      name: 'Yarn Package Dyeing Machines',
-      description: 'Yarn wound on cones or packages is dyed in a closed pressure vessel, with dye liquor pumped through every package.',
-      image: art('machine-package-dyeing', 'Illustration of a vertical package dyeing vessel loaded with yarn cones'),
-      specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
-    },
-    {
-      id: 'hank', enabled: true, category: 'Dyeing',
-      name: 'Hank Dyeing Machines',
-      description: 'Yarn in hank form hangs on carrier arms and is dyed gently, preserving bulk and softness.',
-      image: art('machine-hank-dyeing', 'Illustration of a hank dyeing cabinet with yarn hanks on carrier arms'),
-      specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
-    },
-    {
-      id: 'fibre', enabled: true, category: 'Dyeing',
-      name: 'Loose Fibre Dyeing Machines',
-      description: 'Loose fibre is packed into perforated carriers and dyed before spinning, for blends and mélange effects.',
-      image: art('machine-fibre-dyeing', 'Illustration of a loose fibre dyeing vessel with a perforated carrier'),
       specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
     },
     {
@@ -269,7 +236,7 @@ export const machinery = {
     {
       id: 'tumble', enabled: true, category: 'Drying & Extraction',
       name: 'Tumble Dryers',
-      description: 'Rotating-drum drying with controlled heat and airflow, giving a soft hand and relaxed finish to fabric and yarn.',
+      description: 'Rotating-drum drying with controlled heat and airflow, giving a soft hand and relaxed finish to knitted fabric.',
       image: art('machine-tumble-dryer', 'Illustration of an industrial tumble dryer with fabric tumbling inside the drum'),
       specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
     },
@@ -310,7 +277,7 @@ export const quality = {
   description:
     'We believe consistent quality is essential to every successful textile partnership. Our focus is on meeting agreed specifications and maintaining attention to detail throughout the processing journey.',
   image: IMG.indigoFabric,
-  detailImage: IMG.windingLine,
+  detailImage: IMG.fabricRolls,
   /** Set enabled:false for any check the company does not perform. */
   parameters: [
     { enabled: true, title: 'Colour Consistency', description: 'Shades held consistent across the order, not just the first batch.' },
@@ -329,11 +296,10 @@ export const industries = {
   title: 'Supporting the Textile Value Chain.',
   description: 'Processing support for businesses at every stage of textile and apparel production.',
   items: [
-    { icon: 'Factory', title: 'Textile Manufacturers', description: 'Dyeing and processing capacity that slots into your existing production flow.' },
-    { icon: 'Shirt', title: 'Garment Manufacturers', description: 'Consistently dyed materials ready for cutting, sewing and assembly.' },
-    { icon: 'Scissors', title: 'Knitwear Manufacturers', description: 'Yarn and fabric processing aligned with knitwear quality needs.' },
+    { icon: 'Factory', title: 'Textile Manufacturers', description: 'Fabric dyeing, washing and finishing capacity that slots into your existing production flow.' },
+    { icon: 'Shirt', title: 'Garment Manufacturers', description: 'Consistently dyed fabric ready for cutting, sewing and assembly.' },
+    { icon: 'Scissors', title: 'Knitwear Manufacturers', description: 'Knitted fabric dyeing, washing and finishing aligned with knitwear quality needs.' },
     { icon: 'Tag', title: 'Apparel Brands', description: 'Shade matching to brand references for coherent collections.' },
-    { icon: 'Spool', title: 'Yarn Suppliers', description: 'Yarn dyeing services that extend your colour offering.' },
     { icon: 'Ship', title: 'Textile Exporters', description: 'Reliable processing and documentation to support export orders.' },
     { icon: 'Store', title: 'Fashion & Clothing Businesses', description: 'Flexible solutions for seasonal colours and custom requirements.' },
   ],
@@ -344,7 +310,7 @@ export const sustainability = {
   title: 'Colouring a More Responsible Future.',
   description:
     'We recognise the importance of responsible manufacturing in the textile industry and aim to continuously improve our processes through efficient resource management and responsible operational practices.',
-  image: IMG.naturalSkeins,
+  image: IMG.indigoFabric,
   /** Only keep practices the company actually follows. No unverified claims. */
   practices: [
     { enabled: true, icon: 'Droplet', title: 'Efficient Water Management', description: 'Attention to water use across dyeing and washing stages.' },
@@ -363,25 +329,25 @@ export const whyUs = {
     { icon: 'Target', title: 'Focus on Quality', description: 'Every order is processed with attention to the specifications you agree with us.' },
     { icon: 'Palette', title: 'Colour Consistency', description: 'Shade control from lab dip to bulk, so repeat orders stay true.' },
     { icon: 'Cog', title: 'Reliable Processing', description: 'Controlled processes and clear communication on timelines.' },
-    { icon: 'Users', title: 'Customer-Focused Solutions', description: 'Processing planned around your material, colour and volume needs.' },
-    { icon: 'Award', title: 'Industry Experience', description: 'Practical understanding of textile processing and buyer expectations.' },
+    { icon: 'Users', title: 'Customer-Focused Solutions', description: 'Processing planned around your fabric, colour and volume needs.' },
+    { icon: 'Award', title: 'Industry Experience', description: 'Practical understanding of knitwear processing and buyer expectations.' },
     { icon: 'Handshake', title: 'Long-Term Partnerships', description: 'We aim to be a dependable part of your supply chain, order after order.' },
   ],
 };
 
 /**
- * IT SERVICES: software development through Code Xperts.
- * enabled:false hides any service not offered. `website` shows a "Visit Code Xperts" link when set.
+ * IT SERVICES: Amaan Knitwears' software development department.
+ * enabled:false hides any service not offered. `website` shows a "Visit website" link when set.
  */
 export const itServices = {
   id: 'software-development', // quote-form service value for IT inquiries
-  eyebrow: 'IT Services · Code Xperts',
-  title: 'Software Development by Code Xperts.',
+  eyebrow: 'IT Services',
+  title: 'Software Development Department',
   description:
-    'Beyond textiles, we provide IT services through Code Xperts, our software development company. The team designs and builds digital solutions for businesses, including the textile and manufacturing sector.',
-  partner: 'Code Xperts',
-  website: '', // TODO(verify): Code Xperts website URL, e.g. 'https://…'. Empty = link hidden.
-  image: IMG.softwareTeam,
+    'Beyond textiles, we provide IT services through software development. The team designs and builds digital solutions for businesses, including the textile and manufacturing sector.',
+  developer: 'Amaan Knitwears', // shown as "Products designed and developed by …"
+  website: '', // optional website URL. Empty = link hidden.
+  image: { src: '/images/it/code-xperts-1600.webp', srcSet: '/images/it/code-xperts-800.webp 800w, /images/it/code-xperts-1600.webp 1600w', alt: 'Code Xperts logo', kind: 'own' },
   items: [
     { enabled: true, icon: 'Code', title: 'Custom Software Development', description: 'Tailored software built around your workflows, from requirements to deployment.' },
     { enabled: true, icon: 'Globe', title: 'Web Development', description: 'Business websites, portals and web applications that are fast, secure and easy to manage.' },
@@ -391,7 +357,7 @@ export const itServices = {
     { enabled: true, icon: 'LifeBuoy', title: 'Maintenance & Support', description: 'Ongoing updates, monitoring and technical support after launch.' },
   ],
   cta: { label: 'Discuss a Software Project' },
-  /** Products built by Code Xperts. `url` shows a "Learn more" link when set. */
+  /** Products built by the software development department. `url` shows a "Learn more" link when set. */
   products: [
     {
       enabled: true,
@@ -434,26 +400,19 @@ export const gallery = {
   title: 'A Closer Look at Our Operations.',
   /** Shown while any item is not the company's own photography (kind !== 'own'). */
   representativeNote: 'Representative images shown. Photography from the Amaan Knitwears facility will be added here.',
-  items: [
-    { category: 'Yarn & Fibres', ...IMG.yarnHanks, ratio: '3/2' },
-    { category: 'Textile Dyeing', ...IMG.jetMachine, ratio: '3/4' },
-    { category: 'Manufacturing Machinery', ...IMG.threadCones, ratio: '3/2' },
-    { category: 'Production Facility', ...IMG.millFloor, ratio: '4/3' },
-    { category: 'Fabric Processing', ...IMG.fabricRolls, ratio: '4/3' },
-    { category: 'Yarn & Fibres', ...IMG.conesCreel, ratio: '2/3' },
-    { category: 'Colour Samples', ...IMG.spectrumCones, ratio: '3/2' },
-    { category: 'Production Facility', ...IMG.windingLine, ratio: '3/2' },
-    { category: 'Fabric Processing', ...IMG.indigoFabric, ratio: '2/3' },
-  ],
+  /**
+   * Facility photos. The section stays hidden while this list is empty.
+   * Add each photo as: { category: 'Dyeing', src: '/images/gallery/name-1600.webp', alt: 'What the photo shows', kind: 'own', ratio: '4/3' }
+   */
+  items: [],
 };
 
 export const quote = {
-  title: "Let's Bring Your Textile Requirements to Life.",
+  title: "Let's Bring Your Textile and Software Requirements to Life.",
   description:
-    'Looking for a reliable textile dyeing and processing partner? Connect with our team to discuss your project, material specifications, and production requirements.',
+    'Looking for a reliable knitwear fabric dyeing, washing and finishing partner, or a software solution for your business? Connect with our team to discuss your project and requirements.',
   primaryCta: { label: 'Request a Quote', href: '#quote-form' },
   secondaryCta: { label: 'Talk to Our Team', href: '#contact' },
-  materials: ['Yarn', 'Fabric', 'Fibre', 'Other'],
   responseNote: 'Our team reviews every inquiry and responds by email or phone.',
 };
 

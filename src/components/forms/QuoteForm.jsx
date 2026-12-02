@@ -1,6 +1,6 @@
 import { AlertCircle, Send } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { enabledServices, itServices, quote } from '../../config/site.js';
+import { enabledServices, itServices } from '../../config/site.js';
 import { useQuote } from '../../lib/quoteStore.js';
 import { EMAIL_RE, PHONE_RE, buildMailto } from '../../lib/submit.js';
 import { Button } from '../ui/Button.jsx';
@@ -14,7 +14,6 @@ const LABELS = {
   phone: 'Phone Number',
   country: 'Country',
   service: 'Required Service',
-  material: 'Material Type',
   quantity: 'Estimated Quantity',
   deliveryDate: 'Required Delivery Date',
   requirements: 'Project Requirements',
@@ -22,7 +21,7 @@ const LABELS = {
 };
 
 const EMPTY = {
-  fullName: '', companyName: '', email: '', phone: '', country: '', service: '', material: '',
+  fullName: '', companyName: '', email: '', phone: '', country: '', service: '',
   quantity: '', deliveryDate: '', requirements: '', consent: false,
 };
 
@@ -39,7 +38,6 @@ function validate(v) {
   if (!PHONE_RE.test(t('phone'))) e.phone = 'Enter a valid phone number, including country code';
   if (t('country').length < 2) e.country = 'Enter your country';
   if (!v.service) e.service = 'Select the service you need';
-  if (!v.material && v.service !== itServices.id) e.material = 'Select the material type';
   if (t('quantity').length > 100) e.quantity = 'Use 100 characters or fewer';
   if (v.deliveryDate && v.deliveryDate < today()) e.deliveryDate = 'Choose today or a future date';
   if (t('requirements').length < 20) e.requirements = 'Add a few more details (at least 20 characters)';
@@ -76,7 +74,7 @@ export function QuoteForm() {
   const isIT = values.service === itServices.id;
   const svcOptions = [
     ...enabledServices.map((s) => ({ value: s.id, label: s.title })),
-    ...(itServices.items.some((i) => i.enabled) ? [{ value: itServices.id, label: `IT / Software Development (${itServices.partner})` }] : []),
+    ...(itServices.items.some((i) => i.enabled) ? [{ value: itServices.id, label: 'IT / Software Development' }] : []),
     { value: 'other', label: 'Other / Not sure yet' },
   ];
 
@@ -98,7 +96,6 @@ export function QuoteForm() {
       [LABELS.phone, values.phone.trim()],
       [LABELS.country, values.country.trim()],
       [LABELS.service, svc],
-      [LABELS.material, isIT ? '' : values.material],
       [LABELS.quantity, values.quantity.trim()],
       [LABELS.deliveryDate, values.deliveryDate],
       [LABELS.requirements, values.requirements.trim()],
@@ -161,22 +158,6 @@ export function QuoteForm() {
             </select>
           )}
         </Field>
-        {!isIT && (
-          <Field id="material" label={LABELS.material} required error={errors.material}>
-            {(p) => (
-              <select {...p} className="field cursor-pointer" value={values.material} onChange={set('material')}>
-                <option value="" disabled>
-                  Select material
-                </option>
-                {quote.materials.map((mt) => (
-                  <option key={mt} value={mt}>
-                    {mt}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-        )}
         <Field id="quantity" label={LABELS.quantity} error={errors.quantity} hint="e.g. 2,000 kg or 5,000 metres">
           {(p) => <input {...p} type="text" className="field" value={values.quantity} onChange={set('quantity')} maxLength={100} />}
         </Field>
@@ -185,7 +166,7 @@ export function QuoteForm() {
         </Field>
       </div>
 
-      <Field id="requirements" label={LABELS.requirements} required error={errors.requirements} hint={isIT ? 'What the software should do, users, platforms, integrations and timeline.' : 'Material composition, count/GSM, shades, fastness requirements, packing, etc.'}>
+      <Field id="requirements" label={LABELS.requirements} required error={errors.requirements} hint={isIT ? 'What the software should do, users, platforms, integrations and timeline.' : 'Fabric type and composition, GSM, shades, fastness requirements, washing/finishing needs, packing, etc.'}>
         {(p) => <textarea {...p} rows={5} className="field resize-y" value={values.requirements} onChange={set('requirements')} onBlur={onBlur('requirements')} maxLength={3000} />}
       </Field>
 

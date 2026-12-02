@@ -55,9 +55,6 @@ const files = {
 
   // Machinery (blueprint-style illustrations)
   'machine-jet-dyeing.svg': machines.jetDyeing('#B4233A'),
-  'machine-package-dyeing.svg': machines.packageDyeing('#167D8D'),
-  'machine-hank-dyeing.svg': machines.hankDyeing('#6B3FA0'),
-  'machine-fibre-dyeing.svg': machines.fibreDyeing('#D9822B'),
   'machine-lab-dyeing.svg': machines.labDyeing(),
   'machine-hydro-extractor.svg': machines.hydroExtractor(),
   'machine-tumble-dryer.svg': machines.tumbleDryer(),

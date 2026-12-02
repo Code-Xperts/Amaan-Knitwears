@@ -16,6 +16,9 @@ export function Gallery() {
   const items = useMemo(() => (filter === ALL ? gallery.items : gallery.items.filter((i) => i.category === filter)), [filter]);
   const representative = gallery.items.some((i) => i.kind !== 'own');
 
+  // Hidden until facility photos are added in site.js → gallery.items
+  if (!gallery.items.length) return null;
+
   return (
     <section id="gallery" aria-labelledby="gallery-title" className="section-y bg-white">
       <div className="container-x">
