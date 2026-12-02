@@ -242,7 +242,7 @@ export const machinery = {
       id: 'soft-flow', enabled: true, category: 'Dyeing',
       name: 'Soft-Flow / Jet Dyeing Machines',
       description: 'Fabric is dyed in rope form while liquor and fabric circulate together, supporting even shade development on knitted fabrics.',
-      image: IMG.jetMachine,
+      image: OWN.dyeingMachines,
       specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
     },
     {
@@ -263,14 +263,14 @@ export const machinery = {
       id: 'stenter', enabled: true, category: 'Finishing',
       name: 'Stenter',
       description: 'Heat setting, drying and width control as fabric travels through heated chambers on a pin or clip chain.',
-      image: art('machine-stenter', 'Illustration of a stenter frame with fabric passing through heated chambers'),
+      image: OWN.stenter,
       specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
     },
     {
       id: 'compactor', enabled: true, category: 'Finishing',
       name: 'Compactor',
       description: 'Mechanical compaction to control shrinkage and improve dimensional stability of knitted fabrics.',
-      image: art('machine-compactor', 'Illustration of a fabric compactor with heated rollers'),
+      image: OWN.compactor,
       specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
     },
     {
