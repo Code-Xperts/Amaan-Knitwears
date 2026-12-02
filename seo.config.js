@@ -84,7 +84,7 @@ function creditsPage() {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Image Credits | ${esc(company.name)}</title>
     <meta name="robots" content="noindex, follow" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <link rel="stylesheet" href="/legal.css" />
   </head>
   <body>
