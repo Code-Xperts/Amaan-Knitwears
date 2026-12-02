@@ -36,8 +36,27 @@ const photo = (name, alt, credit, { hero = false } = {}) => ({
   credit,
 });
 
+/** Amaan Knitwears' own facility photos (from the Google Business profile). `w` = width of the large file. */
+const own = (name, alt, w) => ({
+  src: `/images/gallery/${name}-1600.webp`,
+  srcSet: `/images/gallery/${name}-800.webp 800w, /images/gallery/${name}-1600.webp ${w}w`,
+  alt,
+  kind: 'own',
+});
+
+const OWN = {
+  productionFloor: own('production-floor', 'Dyed knitted fabric on trolleys across the Amaan Knitwears production floor', 1200),
+  dyeingMachines: own('dyeing-machines', 'Fabric dyeing machines with dyed knitted fabric at Amaan Knitwears', 1200),
+  finishingLine: own('finishing-line', 'Dark knitted fabric running through a finishing machine', 1600),
+  stenter: own('stenter-machine', 'Operator beside the stenter machine at Amaan Knitwears', 1600),
+  compactor: own('compactor-machine', 'Knitted fabric feeding into a compactor machine', 1600),
+  stripedFinishing: own('striped-fabric-finishing', 'Striped knitted fabric passing through a finishing machine', 923),
+  fabricBatching: own('fabric-batching', 'Grey and black knitted fabric being batched after processing', 1200),
+  fabricStock: own('fabric-stock', 'Processed knitted fabric stacked on the production floor', 923),
+  exterior: own('factory-exterior', 'Exterior of the Amaan Knitwears factory building', 1200),
+};
+
 const IMG = {
-  millFloor: photo('textile-mill-floor', 'Rows of industrial textile machines on a mill floor', pexels(18293962)),
   factoryWorker: photo('textile-factory-worker', 'Textile factory worker operating processing machinery', pexels(31336010)),
   fabricRolls: photo('fabric-rolls-colours', 'Dyed fabric rolls in a range of colours', pexels(18359544)),
   stackedFabric: photo('stacked-dyed-fabric', 'Stacked folds of dyed fabric', pexels(365066)),
@@ -84,8 +103,8 @@ export const contact = {
    * Google Maps embed + directions, built from the address.
    * For an exact pin: open Google Maps → find the factory → Share → "Embed a map" → paste its src here.
    */
-  mapEmbedUrl: 'https://www.google.com/maps?q=1-Km%20Rohai%20Nala%2C%20Opposite%20Bismillah%20Housing%20Society%20II%2C%2040%20Km%20Feroz%20Pur%20Road%2C%20Mustafa%20Abad%2C%20Kasur%2C%20Punjab%2C%20Pakistan&output=embed',
-  mapLink: 'https://www.google.com/maps/search/?api=1&query=1-Km%20Rohai%20Nala%2C%20Opposite%20Bismillah%20Housing%20Society%20II%2C%2040%20Km%20Feroz%20Pur%20Road%2C%20Mustafa%20Abad%2C%20Kasur%2C%20Punjab%2C%20Pakistan',
+  mapEmbedUrl: 'https://maps.google.com/maps?q=31.2363717,74.4327502&z=16&output=embed', // exact pin from the Google Business profile
+  mapLink: 'https://www.google.com/maps?cid=6336089930431018544', // opens the AMAAN KNITWEARS Google Maps listing
 };
 
 export const social = {
@@ -134,7 +153,7 @@ export const about = {
     'Amaan Knitwears is a knitwear fabric dyeing, washing and finishing company focused on delivering consistent quality, precise colour results, and dependable manufacturing solutions.',
     'We understand the importance of every stage of fabric processing, from preparation and dyeing to washing and the final finish. Our goal is to help knitwear businesses achieve the quality, appearance, and reliability their products demand.',
   ],
-  image: IMG.millFloor,
+  image: OWN.productionFloor,
   cta: { label: 'Discover Our Company', href: '#why-us' },
   /** value: null hides the number until verified. */
   highlights: [
@@ -179,8 +198,8 @@ export const infrastructure = {
   title: 'Built for Reliable Production.',
   description:
     'Our operations are organised around controlled processing, careful handling and consistent output, so that each order moves through the facility with the same attention to detail.',
-  image: IMG.millFloor,
-  secondaryImage: IMG.stackedFabric,
+  image: OWN.dyeingMachines,
+  secondaryImage: OWN.finishingLine,
   /** Remove any facility the company does not have. */
   facilities: [
     { icon: 'Factory', title: 'Textile Dyeing Machinery', description: 'Processing equipment for dyeing knitted fabric under controlled conditions.' },
@@ -404,13 +423,23 @@ export const gallery = {
    * Facility photos. The section stays hidden while this list is empty.
    * Add each photo as: { category: 'Dyeing', src: '/images/gallery/name-1600.webp', alt: 'What the photo shows', kind: 'own', ratio: '4/3' }
    */
-  items: [],
+  items: [
+    { category: 'Production Floor', ...OWN.productionFloor, ratio: '5/6' },
+    { category: 'Finishing', ...OWN.stenter, ratio: '1600/904' },
+    { category: 'Dyeing', ...OWN.dyeingMachines, ratio: '5/6' },
+    { category: 'Finishing', ...OWN.compactor, ratio: '1600/904' },
+    { category: 'Finishing', ...OWN.stripedFinishing, ratio: '2/3' },
+    { category: 'Fabric', ...OWN.fabricBatching, ratio: '5/6' },
+    { category: 'Finishing', ...OWN.finishingLine, ratio: '1600/904' },
+    { category: 'Fabric', ...OWN.fabricStock, ratio: '2/3' },
+    { category: 'Our Facility', ...OWN.exterior, ratio: '5/6' },
+  ],
 };
 
 export const quote = {
   title: "Let's Bring Your Textile and Software Requirements to Life.",
   description:
-    'Looking for a reliable knitwear fabric dyeing, washing and finishing partner, or a software solution for your business? Connect with our team to discuss your project and requirements.',
+    'Looking for a reliable textile dyeing and processing partner? Or a software solution you need? Connect with our team to discuss your project, material specifications, and production requirements.',
   primaryCta: { label: 'Request a Quote', href: '#quote-form' },
   secondaryCta: { label: 'Talk to Our Team', href: '#contact' },
   responseNote: 'Our team reviews every inquiry and responds by email or phone.',
