@@ -18,7 +18,6 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-const art = (name, alt) => ({ src: `/images/art/${name}.svg`, alt, kind: 'artwork' });
 
 /**
  * IMAGE SOURCES
@@ -57,6 +56,10 @@ const OWN = {
 };
 
 const IMG = {
+  washerExtractor: photo('industrial-washer-extractor', 'Industrial washer-extractor drum loaded with coloured fabric', pexels(8774444)),
+  tumbleDryers: photo('industrial-tumble-dryers', 'Row of industrial tumble dryers', pexels(8774376)),
+  labBeakers: photo('lab-dye-beakers', 'Laboratory beakers holding coloured dye solutions', pexels(8325706)),
+  shadeCards: photo('fabric-shade-cards', 'Fabric shade cards and colour swatches for shade matching', pexels(276267)),
   factoryWorker: photo('textile-factory-worker', 'Textile factory worker operating processing machinery', pexels(31336010)),
   fabricRolls: photo('fabric-rolls-colours', 'Dyed fabric rolls in a range of colours', pexels(18359544)),
   stackedFabric: photo('stacked-dyed-fabric', 'Stacked folds of dyed fabric', pexels(365066)),
@@ -249,14 +252,14 @@ export const machinery = {
       id: 'hydro', enabled: true, category: 'Drying & Extraction',
       name: 'Hydro Extractors',
       description: 'Centrifugal extraction removes excess water after dyeing and washing, preparing material for efficient drying.',
-      image: art('machine-hydro-extractor', 'Illustration of a centrifugal hydro extractor'),
+      image: IMG.washerExtractor,
       specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
     },
     {
       id: 'tumble', enabled: true, category: 'Drying & Extraction',
       name: 'Tumble Dryers',
       description: 'Rotating-drum drying with controlled heat and airflow, giving a soft hand and relaxed finish to knitted fabric.',
-      image: art('machine-tumble-dryer', 'Illustration of an industrial tumble dryer with fabric tumbling inside the drum'),
+      image: IMG.tumbleDryers,
       specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
     },
     {
@@ -277,14 +280,14 @@ export const machinery = {
       id: 'lab-dyeing', enabled: true, category: 'Laboratory',
       name: 'Laboratory Sample Dyeing Machines',
       description: 'Small-batch beaker dyeing for lab dips and shade development before bulk production.',
-      image: art('machine-lab-dyeing', 'Illustration of a laboratory sample dyeing machine with coloured beakers'),
+      image: IMG.labBeakers,
       specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
     },
     {
       id: 'spectro', enabled: true, category: 'Laboratory',
       name: 'Spectrophotometer & Light Box',
       description: 'Instrumental colour measurement and visual assessment under standard light sources for consistent shade approval.',
-      image: art('machine-spectrophotometer', 'Illustration of a spectrophotometer with a reflectance curve on screen'),
+      image: IMG.shadeCards,
       specs: { quantity: null, capacity: null, make: null }, // TODO(verify)
     },
   ],

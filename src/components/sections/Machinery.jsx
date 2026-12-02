@@ -80,8 +80,10 @@ export function Machinery() {
                     <span className="absolute top-4 left-4 rounded-sm bg-white/95 px-2.5 py-1 text-[0.7rem] font-semibold tracking-wide text-navy uppercase">
                       {mc.category}
                     </span>
-                    {mc.image.kind === 'artwork' && (
-                      <span className="absolute top-4 right-4 rounded-sm bg-navy-deep/70 px-2 py-1 text-[0.65rem] font-medium text-white/80">Illustration</span>
+                    {mc.image.kind !== 'own' && (
+                      <span className="absolute top-4 right-4 rounded-sm bg-navy-deep/70 px-2 py-1 text-[0.65rem] font-medium text-white/80">
+                        {mc.image.kind === 'artwork' ? 'Illustration' : 'Representative'}
+                      </span>
                     )}
                   </Media>
                   <div className="flex flex-1 flex-col p-6">
