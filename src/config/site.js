@@ -56,6 +56,7 @@ const OWN = {
 };
 
 const IMG = {
+  colourfulFabric: photo('colourful-fabric-stack', 'Stack of fabrics in a range of bright colours', pexels(30243795)),
   washerExtractor: photo('industrial-washer-extractor', 'Industrial washer-extractor drum loaded with coloured fabric', pexels(8774444)),
   tumbleDryers: photo('industrial-tumble-dryers', 'Row of industrial tumble dryers', pexels(8774376)),
   labBeakers: photo('lab-dye-beakers', 'Laboratory beakers holding coloured dye solutions', pexels(8325706)),
@@ -87,9 +88,9 @@ export const company = {
 };
 
 export const contact = {
-  email: 'Khan@amaanknitwears.com',
-  phone: '0333 4384004',
-  phoneHref: '+923334384004', // international format for tel: links
+  email: 'afzal@amaanknitwears.com',
+  phone: '0321 9384006',
+  phoneHref: '+923219384006', // international format for tel: links
   location: 'Mustfa Abad, Kasur',
   address: {
     street: '1-Km Rohai Nala, Opposite Bismillah Housing Society II, 40 Km Feroz Pur Road',
@@ -132,7 +133,7 @@ export const hero = {
     'Delivering reliable knitwear fabric dyeing, washing and finishing with a commitment to colour consistency, quality, and manufacturing excellence.',
   primaryCta: { label: 'Explore Our Services', href: '#services' },
   secondaryCta: { label: 'Request a Quote', href: '#quote' },
-  image: IMG.fabricRolls,
+  image: IMG.colourfulFabric,
   /** Optional muted background video (MP4/WebM, short loop, under 4 MB). Skipped for reduced-motion users. */
   video: '', // e.g. '/media/dyehouse-loop.mp4'
   highlights: ['Knitwear Fabric Dyeing', 'Washing', 'Finishing'],
